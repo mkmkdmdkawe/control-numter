@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <title>洛屋 控制端</title>
+  <link rel="stylesheet" href="./style/style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+
+<body>
+  <div class="news-contents wrapper">
+    <article>
+      <img src="OX.png" />
+      <h1>內用當前號碼</h1>
+      <h3 class="number">0</h3>
+      <section class="btn">
+        <button class="reduce">－1</button>
+        <button class="add">＋1</button>
+        <button class="minusten">-10</button>
+        <button class="ten">+10</button>
+        <button class="zero">歸零</button>
+      </section>
+    </article>
+  </div>
+  <footer></footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // ===== Firebase 初始化 =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyAoSHvK4Xn3TQ3s_qvkPBJlJou6kNJixaY",
+      authDomain: "rakuya-number-system.firebaseapp.com",
+      databaseURL: "https://rakuya-number-system-default-rtdb.firebaseio.com",
+      projectId: "rakuya-number-system",
+      storageBucket: "rakuya-number-system.firebasestorage.app",
+      messagingSenderId: "641741870889",
+      appId: "1:641741870889:web:3275f001c12bc68cbac938"
+    };
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const numberRef = db.ref('currentNumber');
+
+    let currentNumber = 0;
+
+    // 初始化顯示數字
+    numberRef.once('value', snapshot => {
+      const val = snapshot.val();
+      if (val !== null) {
+        currentNumber = val;
+        document.querySelector('.number').textContent = currentNumber;
+      }
+    });
+
+    // 更新數字函數
+    function updateNumber(newNumber) {
+      currentNumber = newNumber;
+      document.querySelector('.number').textContent = currentNumber;
+      numberRef.set(currentNumber);
+    }
+
+    document.querySelector('.reduce').addEventListener('click', () => updateNumber(currentNumber - 1));
+    document.querySelector('.add').addEventListener('click', () => updateNumber(currentNumber + 1));
+    document.querySelector('.minusten').addEventListener('click', () => updateNumber(currentNumber - 10));
+    document.querySelector('.ten').addEventListener('click', () => updateNumber(currentNumber + 10));
+    document.querySelector('.zero').addEventListener('click', () => updateNumber(0));
+  </script>
+</body>
+</html>
